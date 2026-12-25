@@ -10,6 +10,9 @@ mkdir -p \
     "$LARAVEL_STORAGE_PATH/framework/views" \
     "$LARAVEL_STORAGE_PATH/logs"
 
+ln -sf /dev/stdout /tmp/apache2/logs/access.log
+ln -sf /dev/stderr /tmp/apache2/logs/error.log
+
 chown -R www-data:www-data "$LARAVEL_STORAGE_PATH"
 
 exec "$@"
