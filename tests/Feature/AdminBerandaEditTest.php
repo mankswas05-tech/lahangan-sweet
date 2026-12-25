@@ -111,6 +111,36 @@ class AdminBerandaEditTest extends TestCase
         Storage::disk('public')->assertExists($photo->gambar);
     }
 
+    public function test_replacing_homepage_image_removes_the_previous_file(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdmin();
+        $this->seed(KontenBerandaSeeder::class);
+        $this->actingAs($admin, 'admin');
+
+        $hero = KontenBeranda::where('section_key', 'hero')->firstOrFail();
+        $this->put(route('admin.beranda.update', $hero), [
+            'judul' => $hero->judul,
+            'isi_konten' => $hero->isi_konten,
+            'status_tampil' => 'Tampil',
+            'gambar' => UploadedFile::fake()->create('hero-old.jpg', 10, 'image/jpeg'),
+        ])->assertRedirect(route('admin.beranda.preview'));
+
+        $hero->refresh();
+        $oldImage = $hero->gambar;
+
+        $this->put(route('admin.beranda.update', $hero), [
+            'judul' => $hero->judul,
+            'isi_konten' => $hero->isi_konten,
+            'status_tampil' => 'Tampil',
+            'gambar' => UploadedFile::fake()->create('hero-new.jpg', 10, 'image/jpeg'),
+        ])->assertRedirect(route('admin.beranda.preview'));
+
+        $hero->refresh();
+        Storage::disk('public')->assertMissing($oldImage);
+        Storage::disk('public')->assertExists($hero->gambar);
+    }
+
     public function test_visitors_cannot_access_admin_edit_mode(): void
     {
         $this->get(route('admin.beranda.preview'))->assertRedirect(route('admin.login'));
