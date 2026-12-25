@@ -15,4 +15,6 @@ ln -sf /dev/stderr /tmp/apache2/logs/error.log
 
 chown -R www-data:www-data "$LARAVEL_STORAGE_PATH"
 
+php artisan migrate --force
+
 exec "$@"
